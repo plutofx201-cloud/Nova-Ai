@@ -1,51 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nova AI</title>
-<style>
-body{margin:0;background:#080d1b;color:white;font-family:Arial}
-header{padding:20px;text-align:center;background:#111a30}
-header h1{color:#62a5ff;margin:0}
-#chat{height:70vh;overflow-y:auto;padding:15px}
-.msg{padding:13px;margin:10px 0;border-radius:12px;max-width:85%;white-space:pre-wrap}
-.user{background:#2458a5;margin-left:auto}
-.ai{background:#192641}
-form{position:fixed;bottom:0;width:100%;display:flex;background:#111a30;padding:10px;box-sizing:border-box}
-input{flex:1;padding:15px;border:0;border-radius:10px;background:#25334c;color:white;font-size:16px}
-button{padding:12px;background:#3986ff;color:white;border:0;border-radius:10px;margin-left:8px}
-</style>
-</head>
-<body>
-<header><h1>✦ NOVA AI</h1><p>Your intelligent assistant</p></header>
-<div id="chat">
-<div class="msg ai">Hello! Welcome to Nova AI. How can I help you today?</div>
-</div>
-<form id="form">
-<input id="input" placeholder="Ask Nova AI anything..." autocomplete="off">
-<button type="submit">Send</button>
-</form>
 <script>
-const form=document.getElementById('form');
-const input=document.getElementById('input');
-const chat=document.getElementById('chat');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const chat = document.getElementById('chat');
 
-form.addEventListener('submit',function(e){
-e.preventDefault();
-const message=input.value.trim();
-if(!message)return;
-const user=document.createElement('div');
-user.className='msg user';
-user.textContent=message;
-chat.appendChild(user);
-input.value='';
-const reply=document.createElement('div');
-reply.className='msg ai';
-reply.textContent='Your message has been received! Nova AI needs an AI service connection to generate intelligent answers.';
-chat.appendChild(reply);
-chat.scrollTop=chat.scrollHeight;
+form.addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  const user = document.createElement('div');
+  user.className = 'msg user';
+  user.textContent = message;
+  chat.appendChild(user);
+
+  input.value = '';
+
+  const reply = document.createElement('div');
+  reply.className = 'msg ai';
+  reply.textContent = 'Nova AI is thinking...';
+  chat.appendChild(reply);
+
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const response = await fetch(
+      'https://muddy-river-8470.plutofx201.workers.dev',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'AI connection failed');
+    }
+
+    reply.textContent = data.reply || 'No response received.';
+  } catch (error) {
+    reply.textContent = 'Connection error: ' + error.message;
+  }
+
+  chat.scrollTop = chat.scrollHeight;
 });
 </script>
-</body>
-</html>
