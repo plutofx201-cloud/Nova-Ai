@@ -1,51 +1,231 @@
-<script>
-const form = document.getElementById('form');
-const input = document.getElementById('input');
-const chat = document.getElementById('chat');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova AI</title>
 
-form.addEventListener('submit', async function(e) {
-  e.preventDefault();
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #080d1c;
+  color: white;
+  min-height: 100vh;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  background: #111a32;
+  border-bottom: 1px solid #263454;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #65a8ff;
+}
+
+header p {
+  margin: 8px 0 0;
+  color: #b9c6df;
+  font-size: 14px;
+}
+
+main {
+  max-width: 750px;
+  margin: auto;
+  padding: 20px;
+}
+
+.welcome {
+  text-align: center;
+  padding: 25px 10px;
+}
+
+.welcome h2 {
+  font-size: 25px;
+}
+
+.welcome p {
+  color: #aab8d0;
+}
+
+#chat {
+  height: 55vh;
+  min-height: 300px;
+  overflow-y: auto;
+  padding: 15px;
+  background: #111a32;
+  border: 1px solid #263454;
+  border-radius: 15px;
+}
+
+.msg {
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  background: #244c85;
+  margin-left: 12%;
+}
+
+.ai {
+  background: #202b45;
+  margin-right: 8%;
+}
+
+form {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #405274;
+  background: #111a32;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+button {
+  padding: 14px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #347fe5;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #8190aa;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>✦ NOVA AI</h1>
+  <p>Your intelligent AI assistant</p>
+</header>
+
+<main>
+
+  <div class="welcome">
+    <h2>Welcome to Nova AI</h2>
+    <p>Ask questions, learn new things and explore ideas.</p>
+  </div>
+
+  <div id="chat">
+    <div class="msg ai">
+      Hello! I'm Nova AI. How can I help you today?
+    </div>
+  </div>
+
+  <form id="form">
+    <input
+      id="input"
+      type="text"
+      placeholder="Ask Nova AI anything..."
+      autocomplete="off"
+      required
+    >
+    <button id="send" type="submit">Send</button>
+  </form>
+
+</main>
+
+<footer>
+  Powered by Nova AI
+</footer>
+
+<script>
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+const chat = document.getElementById("chat");
+const send = document.getElementById("send");
+
+const API_URL =
+"https://muddy-river-8470.plutofx201.workers.dev";
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
   const message = input.value.trim();
   if (!message) return;
 
-  const user = document.createElement('div');
-  user.className = 'msg user';
-  user.textContent = message;
-  chat.appendChild(user);
+  const userMessage = document.createElement("div");
+  userMessage.className = "msg user";
+  userMessage.textContent = message;
+  chat.appendChild(userMessage);
 
-  input.value = '';
+  input.value = "";
+  input.disabled = true;
+  send.disabled = true;
 
-  const reply = document.createElement('div');
-  reply.className = 'msg ai';
-  reply.textContent = 'Nova AI is thinking...';
-  chat.appendChild(reply);
+  const aiMessage = document.createElement("div");
+  aiMessage.className = "msg ai";
+  aiMessage.textContent = "Nova AI is thinking...";
+  chat.appendChild(aiMessage);
 
   chat.scrollTop = chat.scrollHeight;
 
   try {
-    const response = await fetch(
-      'https://muddy-river-8470.plutofx201.workers.dev',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ message })
-      }
-    );
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || 'AI connection failed');
+      throw new Error(data.error || "AI connection failed.");
     }
 
-    reply.textContent = data.reply || 'No response received.';
-  } catch (error) {
-    reply.textContent = 'Connection error: ' + error.message;
-  }
+    aiMessage.textContent =
+      data.reply || "No response received.";
 
-  chat.scrollTop = chat.scrollHeight;
+  } catch (error) {
+    aiMessage.textContent =
+      "Connection error: " + error.message;
+
+  } finally {
+    input.disabled = false;
+    send.disabled = false;
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
 });
 </script>
+
+</body>
+</html>
